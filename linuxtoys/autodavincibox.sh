@@ -57,6 +57,71 @@ davinciboxdeps () {
         _container_deps+=(crun)
     fi
     pkg_install "${_container_deps[@]}"
+    if is_nvidia; then
+        dvbox_crun_wrapper
+    fi
+}
+
+# podman 6.2.0 regression (podman issue #30233): its CDI library auto-adds a
+# "ridmap" mount option to every CDI bind mount whenever the container spec
+# carries a user namespace. Rootless containers cannot create idmapped mounts
+# of files owned by the initial user namespace, so crun aborts the start with
+# "mount_setattr `<path>`: Operation not permitted: OCI permission denied".
+# This deploys a crun wrapper that strips the bogus option from the container
+# spec before the runtime sees it. It is passed to podman with --runtime for
+# the davincibox container only, so no other container on the host changes
+# behavior, and it is a no-op with podman releases that do not inject the
+# option (including the fixed ones).
+dvbox_crun_wrapper () {
+    local _wrapper="$HOME/.local/linuxtoys/bin/crun-noidmap"
+    local _crun_path _body
+    _crun_path=$(command -v crun 2>/dev/null) || fatal "crun is not available for the container runtime wrapper."
+    _body=$(cat <<'EOF'
+#!/usr/bin/env bash
+# AutoResolveBox crun wrapper: podman 6.2.0's CDI library wrongly injects
+# "ridmap" mount options into CDI bind mounts whenever the container spec
+# carries a user namespace (podman issue #30233). Rootless containers cannot
+# create idmapped mounts of files owned by the initial user namespace, so
+# crun aborts at start with "mount_setattr ...: Operation not permitted".
+# Stripping the options restores plain bind mounts. The wrapper is a no-op
+# when the options are absent, and only affects the container that was
+# created with it.
+_crun_real="__CRUN_PATH__"
+_bundle=""
+_next=""
+for _arg in "$@"; do
+    if [[ -n "$_next" ]]; then
+        _bundle="$_arg"
+        _next=""
+    fi
+    case "$_arg" in
+        --bundle) _next=1 ;;
+        -b) _next=1 ;;
+        --bundle=*) _bundle="${_arg#--bundle=}" ;;
+    esac
+done
+if [[ -n "$_bundle" && -f "$_bundle/config.json" ]] &&
+    grep -q -e '"idmap"' -e '"ridmap"' "$_bundle/config.json"; then
+    # -z feeds the whole file as one record so options spanning lines
+    # (pretty-printed specs) are matched too.
+    sed -z -E \
+        -e 's/"idmap"[[:space:]]*,[[:space:]]*//g' \
+        -e 's/[[:space:]]*,[[:space:]]*"idmap"//g' \
+        -e 's/"ridmap"[[:space:]]*,[[:space:]]*//g' \
+        -e 's/[[:space:]]*,[[:space:]]*"ridmap"//g' \
+        -e 's/"ridmap"//g' \
+        -e 's/"idmap"//g' \
+        -i "$_bundle/config.json"
+fi
+exec "$_crun_real" "$@"
+EOF
+) || fatal "Failed to build the crun wrapper."
+    _body="${_body//__CRUN_PATH__/${_crun_path}}"
+    prep_dir "$(dirname "$_wrapper")"
+    prep_create "$_wrapper"
+    printf '%s\n' "$_body" > "$_wrapper" || fatal "Failed to write the crun wrapper."
+    chmod 755 "$_wrapper" || fatal "Failed to set permissions on the crun wrapper."
+    _dvbox_wrapper="$_wrapper"
 }
 
 # installation
@@ -72,6 +137,12 @@ inresolve () {
     if is_nvidia; then
         # fix #1406 - upstream "unresolvable CDI devices" bug
         sed -i 's|--additional-flags "--device nvidia.com/gpu=all"|--additional-flags "--gpus all"|' setup.sh
+        # fix podman issue #30233 - the CDI library in podman 6.2.0 injects a
+        # "ridmap" option into CDI mounts that rootless crun cannot apply,
+        # aborting the container start. Scope the spec-fixing wrapper to this
+        # container through podman's --runtime flag.
+        [[ -n "$_dvbox_wrapper" ]] || fatal "Failed to prepare the crun runtime wrapper."
+        sed -i "s|--additional-flags \"|--additional-flags \"--runtime $_dvbox_wrapper |" setup.sh || fatal "Failed to patch the crun wrapper into setup.sh."
     fi
     chmod +x setup.sh
     if ./setup.sh ${_archive_run_name}.run; then
