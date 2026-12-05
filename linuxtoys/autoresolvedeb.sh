@@ -3,7 +3,7 @@ source "$SCRIPT_DIR/libs/linuxtoys.lib"
 _lang_
 # dependency checker
 depcheck () {
-    pkg_install fakeroot xorriso libqt5gui5 libxcb-dri2-0 libcrypt1 libglu1-mesa libglib2.0-0t64 libapr1 libaprutil1
+    pkg_install fakeroot libqt5gui5 libxcb-dri2-0 libcrypt1 libglu1-mesa libglib2.0-0t64 libapr1 libaprutil1
 	if is_rocm_capable; then
 		call_script rocm
 	elif is_rusticl_capable; then
