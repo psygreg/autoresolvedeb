@@ -36,6 +36,7 @@ while true; do
 		chmod +x ${_archive_run_name}.run
 		export SKIP_PACKAGE_CHECK=1
 		./${_archive_run_name}.run || die "Failed to install DaVinci Resolve."
+		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
     	cd /opt/resolve/libs || die "Failed to enter /opt/resolve/libs."
     	sudo_ mkdir -p disabled || die "Failed to create /opt/resolve/libs/disabled."
     	move_ libglib* disabled
@@ -54,6 +55,7 @@ while true; do
 		chmod +x ./${_archive_run_name}.run
 		export SKIP_PACKAGE_CHECK=1
 		./${_archive_run_name}.run || die "Failed to install DaVinci Resolve."
+		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
     	cd /opt/resolve/libs || die "Failed to enter /opt/resolve/libs."
     	sudo_ mkdir -p disabled || die "Failed to create /opt/resolve/libs/disabled."
     	move_ libglib* disabled

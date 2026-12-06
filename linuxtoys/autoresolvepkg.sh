@@ -133,12 +133,14 @@ while true; do
 			patch_aur_pkgbuild
 			echo "Starting package build. This may take a while..."
 			aur_makepkg
+			[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
 			_append_transmap "pkg davinci-resolve"
 			info "$finishmsg"
 		else
 			askpass
 			depcheck
 			pkg_install davinci-resolve
+			[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
 			info "$finishmsg"
 		fi
 		exit 0 ;;
@@ -154,6 +156,7 @@ while true; do
 		patch_aur_pkgbuild
 		echo "Starting package build. This may take a while..."
 		aur_makepkg
+		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
 		_append_transmap "pkg davinci-resolve-studio"
         export AUTO_DVNAT=1
         # call_script resolveaac

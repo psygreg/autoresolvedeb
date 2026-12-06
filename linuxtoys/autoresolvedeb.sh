@@ -58,6 +58,7 @@ while true; do
 		./makeresolvedeb_${mrdver}_multi.sh ${_archive_run_name}.run || die "Failed to build DaVinci Resolve packages with MakeResolveDeb."
 		pkg_fromfile davinci-resolve_${_filever}-mrd${mrdver}_amd64.deb
 		pkg_fromfile davinci-resolve-data_${_filever}-mrd${mrdver}_amd64.deb
+		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
 		info "$finishmsg"
 		exit 0 ;;
 	"Studio") _upkgname='davinci-resolve-studio'
@@ -71,6 +72,7 @@ while true; do
 		./makeresolvedeb_${mrdver}_multi.sh ${_archive_run_name}.run || die "Failed to build DaVinci Resolve packages with MakeResolveDeb."
 		pkg_fromfile davinci-resolve-studio_${_filever}-mrd${mrdver}_amd64.deb
 		pkg_fromfile davinci-resolve-studio-data_${_filever}-mrd${mrdver}_amd64.deb
+		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
         export AUTO_DVNAT=1
         # call_script resolveaac
         call_script resolvehw

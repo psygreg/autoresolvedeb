@@ -150,6 +150,8 @@ inresolve () {
 	else
 		fatal "Failed to create container DaVinciBox"
 	fi
+	distrobox enter davincibox -- test -f /opt/resolve/bin/resolve \
+		|| fatal "DaVinci Resolve installation did not complete in DaVinciBox."
 	distrobox enter davincibox -- add-davinci-launcher distrobox
 	local desktop_file="$HOME/.local/share/applications/DaVinciResolve.desktop"
 	prep_edit "$desktop_file"
