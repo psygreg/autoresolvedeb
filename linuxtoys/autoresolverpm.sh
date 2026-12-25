@@ -29,11 +29,12 @@ while true; do
 		check_disk_space "$_upkgname"
 		prep_tmp_noram
 		getresolve
-		unzip ${_archive_name}.zip || die "Failed to extract the DaVinci Resolve archive."
+		rm -f -- "${_archive_run_name}.run"
+		unzip -o "${_archive_name}.zip" || die "Failed to extract the DaVinci Resolve archive."
 		askpass
 		depcheck
 		prep_dir /opt/resolve
-		chmod +x ${_archive_run_name}.run
+		chmod +x "${_archive_run_name}.run"
 		export SKIP_PACKAGE_CHECK=1
 		./${_archive_run_name}.run || die "Failed to install DaVinci Resolve."
 		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."
@@ -48,11 +49,12 @@ while true; do
 		check_disk_space "$_upkgname"
 		prep_tmp_noram
 		getresolve
-		unzip ${_archive_name}.zip || die "Failed to extract the DaVinci Resolve archive."
+		rm -f -- "${_archive_run_name}.run"
+		unzip -o "${_archive_name}.zip" || die "Failed to extract the DaVinci Resolve archive."
 		askpass
 		depcheck
 		prep_dir /opt/resolve
-		chmod +x ./${_archive_run_name}.run
+		chmod +x "./${_archive_run_name}.run"
 		export SKIP_PACKAGE_CHECK=1
 		./${_archive_run_name}.run || die "Failed to install DaVinci Resolve."
 		[ -f /opt/resolve/bin/resolve ] || die "DaVinci Resolve installation did not complete."

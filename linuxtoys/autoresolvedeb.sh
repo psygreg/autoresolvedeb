@@ -54,7 +54,8 @@ while true; do
 		prep_tmp_noram
 		getresolve
 		makeresolvedeb
-		unzip ${_archive_name}.zip || die "Failed to extract the DaVinci Resolve archive."
+		rm -f -- "${_archive_run_name}.run"
+		unzip -o "${_archive_name}.zip" || die "Failed to extract the DaVinci Resolve archive."
 		./makeresolvedeb_${mrdver}_multi.sh ${_archive_run_name}.run || die "Failed to build DaVinci Resolve packages with MakeResolveDeb."
 		pkg_fromfile davinci-resolve_${_filever}-mrd${mrdver}_amd64.deb
 		pkg_fromfile davinci-resolve-data_${_filever}-mrd${mrdver}_amd64.deb
@@ -68,7 +69,8 @@ while true; do
 		prep_tmp_noram
 		getresolve
 		makeresolvedeb
-		unzip ${_archive_name}.zip || die "Failed to extract the DaVinci Resolve archive."
+		rm -f -- "${_archive_run_name}.run"
+		unzip -o "${_archive_name}.zip" || die "Failed to extract the DaVinci Resolve archive."
 		./makeresolvedeb_${mrdver}_multi.sh ${_archive_run_name}.run || die "Failed to build DaVinci Resolve packages with MakeResolveDeb."
 		pkg_fromfile davinci-resolve-studio_${_filever}-mrd${mrdver}_amd64.deb
 		pkg_fromfile davinci-resolve-studio-data_${_filever}-mrd${mrdver}_amd64.deb

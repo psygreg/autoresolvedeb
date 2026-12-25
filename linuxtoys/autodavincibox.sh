@@ -130,10 +130,17 @@ inresolve () {
 	askpass
     davinciboxdeps
     prep_tmp_noram
+    local clone_dir
+    clone_dir="$(pwd)/davincibox"
+    # A failed attempt leaves the clone and its multi-GB download behind;
+    # git clone refuses a stale destination, so always start from scratch.
+    rm -rf -- "$clone_dir"
     git clone https://github.com/zelikos/davincibox.git || die "Failed to download DaVinciBox."
-    cd davincibox || die "Failed to enter DaVinciBox directory."
+    cd "$clone_dir" || die "Failed to enter DaVinciBox directory."
     getresolve
-    unzip ${_archive_name}.zip || die "Failed to extract the DaVinci Resolve archive."
+    rm -f -- "${_archive_run_name}.run"
+    unzip -o "${_archive_name}.zip" || die "Failed to extract the DaVinci Resolve archive."
+    chmod +x "${_archive_run_name}.run" || fatal "Failed to prepare the DaVinci Resolve installer."
     if is_nvidia; then
         # fix #1406 - upstream "unresolvable CDI devices" bug
         sed -i 's|--additional-flags "--device nvidia.com/gpu=all"|--additional-flags "--gpus all"|' setup.sh
@@ -145,7 +152,7 @@ inresolve () {
         sed -i "s|--additional-flags \"|--additional-flags \"--runtime $_dvbox_wrapper |" setup.sh || fatal "Failed to patch the crun wrapper into setup.sh."
     fi
     chmod +x setup.sh
-    if ./setup.sh ${_archive_run_name}.run; then
+    if ./setup.sh "./${_archive_run_name}.run"; then
 		distrobox_created davincibox
 	else
 		fatal "Failed to create container DaVinciBox"
@@ -169,6 +176,9 @@ inresolve () {
             sed -i 's|^Exec=.*|Exec=distrobox-enter -n davincibox -- env RUSTICL_ENABLE=radeonsi /opt/resolve/bin/resolve|' "$desktop_file" || fatal "Failed to configure Rusticl launcher"
         fi
     fi
+
+    cd "$HOME"
+    rm -rf -- "$clone_dir"
 
     if [ "$_upkgname" = "davinci-resolve-studio" ]; then
         export AUTO_DVBOX=1
