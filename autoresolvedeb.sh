@@ -3,7 +3,7 @@
 # dependency checker
 depcheck () {
 
-    local dependencies=(fakeroot libqt5gui5 curl wget whiptail libxcb-dri2-0:i386 libxcb-dri2-0 libcrypt1 libglu1-mesa libglib2.0-0t64 libglib2.0-0t64:i386 libapr1 libaprutil1)
+    local dependencies=(fakeroot unzip libqt5gui5 curl wget whiptail libxcb-dri2-0:i386 libxcb-dri2-0 libcrypt1 libglu1-mesa libglib2.0-0t64 libglib2.0-0t64:i386 libapr1 libaprutil1)
     for dep in "${dependencies[@]}"; do
         if dpkg -s "$dep" 2>/dev/null 1>&2; then
             continue
@@ -147,6 +147,7 @@ while :; do
 		unzip ${_archive_name}.zip
 		./makeresolvedeb_${mrdver}_multi.sh ${_archive_run_name}.run
 		sudo dpkg -i davinci-resolve_${_pkgver}-mrd${mrdver}_amd64.deb
+		sudo dpkg -i davinci-resolve-data_${_pkgver}-mrd${mrdver}_amd64.deb
 		whiptail --title "AutoResolveDeb" --msgbox "Installation succesful." 8 78
 		cd ..
 		rm -rf resolvedeb
